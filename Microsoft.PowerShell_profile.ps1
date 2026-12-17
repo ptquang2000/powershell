@@ -111,6 +111,16 @@ if (Test-Path -LiteralPath $BIN_DIR -PathType Container) {
 }
 Add-PathEntry $BIN_DIR
 Add-PathEntry (Join-Path $env:USERPROFILE '.opencode\bin') -Prepend   # zsh: PATH=$HOME/.opencode/bin:$PATH
+
+# Visual Studio keeps CMake and Ninja outside PATH. nvim's pack.lua uses both
+# to build telescope-fzf-native without a vcvars shell.
+$VsRoot = Join-Path ${env:ProgramFiles} 'Microsoft Visual Studio\2022'
+if (Test-Path -LiteralPath $VsRoot -PathType Container) {
+    foreach ($edition in Get-ChildItem -LiteralPath $VsRoot -Directory) {
+        Add-PathEntry (Join-Path $edition.FullName 'Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin')
+        Add-PathEntry (Join-Path $edition.FullName 'Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja')
+    }
+}
 #endregion
 
 #region 4. Aliases
